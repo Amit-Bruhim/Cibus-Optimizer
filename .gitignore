@@ -1,0 +1,30 @@
+# Secrets and local env
+.env
+.env.*
+!.env.example
+*.local
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+.vite/
+*.log
+
+# Test and tool output
+test-results*/
+playwright-report/
+e2e/screenshots/
+.playwright-mcp/
+design/screenshots/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

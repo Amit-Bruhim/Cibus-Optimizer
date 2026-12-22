@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-store" />
+  <link rel="icon" href="data:," />
+  <title>שארית חכמה</title>
+  <!-- Everything is local (design/vendor/), so this page works with no internet. -->
+  <!-- Cache-busting: every local file gets a fresh ?v=<load time>, so a normal reload never mixes old and new files. -->
+  <script>
+    window.ASSET_V = Date.now();
+    function loadLocal(kind, src) {
+      const url = src + "?v=" + window.ASSET_V;
+      document.write(kind === "css" ? '<link rel="stylesheet" href="' + url + '">' : '<script src="' + url + '"><\/script>');
+    }
+    loadLocal("css", "vendor/fonts/heebo.css");
+    loadLocal("js", "vendor/tailwind-browser.js");
+    loadLocal("js", "vendor/lucide.min.js");
+  </script>
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: "Heebo", system-ui, sans-serif;
+      --color-navy: #231B49;
+      --color-navy-2: #2A295C;
+      --color-coral: #FF6770;
+      --color-coral-dark: #B92D3A;
+      --color-red: #EA444E;
+      --color-mint: #6BE770;
+      --color-purple: #5600CA;
+      --color-lavender: #EFEDF7;
+      --color-mist: #F6F5F7;
+      --color-line: #E0DEE5;
+      --color-muted: #5B5770;
+      --color-amber: #FFC94D;
+    }
+    @layer base {
+      /* Pointer on everything clickable (Tailwind v4 resets buttons to the default cursor). */
+      button:not(:disabled), a[href], label:has(> input), [role="button"] { cursor: pointer; }
+      button:disabled { cursor: wait; }
+    }
+    html.clean #preview-bar { display: none; }
+    html.clean { scrollbar-width: none; }
+    #amount-box[data-invalid="1"] { @apply border-red bg-[#FFF5F6] ring-4 ring-red/15; }
+    #amount:placeholder-shown { @apply text-lg font-medium; }
+    #pv-panel a[aria-current="true"] { @apply bg-coral text-navy; }
+    .brand-grad { background: linear-gradient(120deg, #EA444E 0%, #B5179E 55%, #5600CA 100%); }
+    .grad-text {
+      background: linear-gradient(100deg, #EA444E 0%, #B5179E 50%, #5600CA 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-mist font-sans text-navy antialiased">
+  <div class="brand-grad h-1" aria-hidden="true"></div>
+
+  <header class="mx-auto max-w-6xl px-4 pt-3 pb-2.5 lg:px-6 lg:pt-5 lg:pb-4">
+    <h1 id="title" class="grad-text w-fit pb-0.5 text-[2.5rem] leading-[1.05] font-black tracking-tight whitespace-nowrap lg:text-6xl">שארית חכמה</h1>
+    <p id="subtitle" class="mt-0.5 text-sm font-medium text-muted lg:mt-1.5 lg:text-lg">יתרת הסיבוס הופכת לכרטיסי מתנה, עם הכי פחות בזבוז</p>
+  </header>
+
+  <main class="mx-auto grid max-w-6xl gap-2.5 px-3 pb-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-stretch lg:gap-5 lg:px-6 lg:pb-5">
+    <!-- Form column (right on desktop, because RTL) -->
+    <form id="calc-form" novalidate class="space-y-2.5 lg:space-y-3">
+      <section class="rounded-2xl border border-line bg-white p-3 shadow-sm lg:p-4">
+        <h2 id="stores-title" class="mb-2 flex items-center gap-1.5 text-sm font-bold lg:text-base">
+          <span class="grid size-5 place-items-center rounded-full bg-navy text-[11px] font-black text-white" aria-hidden="true">1</span>
+          באיזו חנות?
+        </h2>
+        <div id="stores" role="radiogroup" aria-labelledby="stores-title" aria-describedby="store-error" class="flex flex-wrap justify-center gap-1.5"></div>
+        <p id="store-error" role="alert" hidden class="mt-1.5"></p>
+      </section>
+
+      <section class="rounded-2xl border border-line bg-white p-3 shadow-sm lg:p-4">
+        <h2 class="mb-2 flex items-center gap-1.5 text-sm font-bold lg:text-base">
+          <span class="grid size-5 place-items-center rounded-full bg-navy text-[11px] font-black text-white" aria-hidden="true">2</span>
+          <label for="amount">כמה נשאר בסיבוס?</label>
+        </h2>
+        <div id="amount-box" class="flex items-center gap-2 rounded-xl border-2 border-line bg-white px-3 transition focus-within:border-purple focus-within:ring-4 focus-within:ring-purple/10">
+          <input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="לדוגמה 53.5" dir="auto"
+                 aria-describedby="amount-error" aria-invalid="false"
+                 class="h-13 w-full min-w-0 bg-transparent text-right text-4xl font-black tracking-tight placeholder:text-[#A9A5B8] focus:outline-none lg:h-15" />
+          <span class="text-3xl font-black text-coral" aria-hidden="true">₪</span>
+        </div>
+        <p id="amount-error" role="alert" hidden class="mt-1.5"></p>
+      </section>
+
+      <div>
+        <div class="flex gap-2">
+          <button id="calc" type="submit"
+                  class="brand-grad flex h-12 flex-1 items-center justify-center gap-2 rounded-xl text-lg font-black text-white shadow-lg shadow-purple/25 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-navy/40 active:scale-[.99] disabled:opacity-80 lg:h-14"></button>
+          <button id="reset" type="button"
+                  class="flex h-12 items-center gap-1.5 rounded-xl border-2 border-line bg-white px-4 text-sm font-bold text-navy transition hover:border-navy/40 hover:bg-lavender focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-purple/30 lg:h-14">
+            <i data-lucide="rotate-ccw" class="size-4"></i>איפוס
+          </button>
+        </div>
+        <p id="waking" hidden class="mt-1.5" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <!-- Result column: stretches to the form column's height on desktop -->
+    <section aria-labelledby="result-title" class="lg:flex lg:flex-col">
+      <h2 id="result-title" class="sr-only">התוצאה</h2>
+      <div id="result" aria-live="polite" class="grid lg:flex-1"></div>
+    </section>
+  </main>
+
+  <!-- Design-preview state switcher (not part of the app): a floating button in the empty top-left corner.
+       position:fixed, so it adds no page height. ?clean hides it, ?fail simulates a server error. -->
+  <div id="preview-bar" class="fixed bottom-2.5 left-2.5 z-50 lg:top-2.5 lg:bottom-auto">
+    <button id="pv-toggle" type="button" aria-expanded="false" aria-controls="pv-panel" aria-label="מצבי תצוגה (תצוגת עיצוב)"
+            class="grid size-9 place-items-center rounded-full bg-navy/90 text-white shadow-lg ring-2 ring-white/70 backdrop-blur transition hover:bg-navy">
+      <i data-lucide="sliders-horizontal" class="size-4"></i>
+    </button>
+    <nav id="pv-panel" hidden class="absolute bottom-11 left-0 w-64 lg:top-11 lg:bottom-auto rounded-2xl bg-navy/95 p-2.5 text-xs text-white shadow-2xl backdrop-blur">
+      <p class="mb-1.5 px-1 font-bold text-coral">תצוגת עיצוב C2: מצבים</p>
+      <div class="grid grid-cols-2 gap-1">
+        <a data-preset="empty" href="#empty" class="rounded-lg px-2 py-1.5 hover:bg-white/10">ריק</a>
+        <a data-preset="normal" href="#normal" class="rounded-lg px-2 py-1.5 hover:bg-white/10">בזבוז ₪3</a>
+        <a data-preset="zero" href="#zero" class="rounded-lg px-2 py-1.5 hover:bg-white/10">בלי בזבוז</a>
+        <a data-preset="multi" href="#multi" class="rounded-lg px-2 py-1.5 hover:bg-white/10">3 כרטיסים</a>
+        <a data-preset="stack" href="#stack" class="rounded-lg px-2 py-1.5 hover:bg-white/10">×2</a>
+        <a data-preset="many" href="#many" class="rounded-lg px-2 py-1.5 hover:bg-white/10">ויקטורי 345</a>
+        <a data-preset="below" href="#below" class="rounded-lg px-2 py-1.5 hover:bg-white/10">מתחת למינימום</a>
+        <a data-preset="error" href="#error" class="rounded-lg px-2 py-1.5 hover:bg-white/10">שגיאת קלט</a>
+        <a data-preset="loading" href="#loading" class="rounded-lg px-2 py-1.5 hover:bg-white/10">טעינה</a>
+        <a data-preset="server" href="#server" class="rounded-lg px-2 py-1.5 hover:bg-white/10">שגיאת שרת</a>
+        <a data-preset="storesfail" href="#storesfail" class="rounded-lg px-2 py-1.5 hover:bg-white/10">חנויות לא נטענו</a>
+      </div>
+      <div class="mt-2 flex gap-1 border-t border-white/15 pt-2">
+        <a href="variant-a.html" class="flex-1 rounded-lg border border-white/25 px-2 py-1.5 text-center hover:bg-white/10">עיצוב A</a>
+        <a href="variant-b.html" class="flex-1 rounded-lg border border-white/25 px-2 py-1.5 text-center hover:bg-white/10">עיצוב B</a>
+        <a href="variant-c.html" class="flex-1 rounded-lg border border-white/25 px-2 py-1.5 text-center hover:bg-white/10">עיצוב C</a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    // Preview panel open/close (design preview only).
+    (() => {
+      const btn = document.getElementById("pv-toggle"), panel = document.getElementById("pv-panel");
+      const set = (open) => { panel.hidden = !open; btn.setAttribute("aria-expanded", String(open)); };
+      btn.addEventListener("click", () => set(panel.hidden));
+      panel.addEventListener("click", (e) => { if (e.target.closest("a[data-preset]")) set(false); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) { set(false); btn.focus(); } });
+      document.addEventListener("click", (e) => { if (!e.target.closest("#preview-bar")) set(false); });
+    })();
+
+    // Gift-card size depends on how many card values the answer has, so 1-2 values get big cards
+    // and 4 values still fit in one row on desktop.
+    const CARD = {
+      one: { basis: "basis-[calc(50%-0.375rem)] lg:basis-[60%]", pad: "p-3 lg:p-5", name: "text-xs lg:text-base", value: "text-3xl lg:text-6xl", label: "text-[11px] lg:text-sm", badge: "text-sm px-2 py-0.5 lg:text-base lg:px-2.5" },
+      lg: { basis: "basis-[calc(50%-0.375rem)]", pad: "p-3 lg:p-4", name: "text-xs lg:text-sm", value: "text-3xl lg:text-5xl", label: "text-[11px] lg:text-xs", badge: "text-sm px-2 py-0.5" },
+      md: { basis: "basis-[calc(33.333%-0.5rem)]", pad: "px-2 py-1.5 lg:p-3", name: "text-[10px] lg:text-xs", value: "text-2xl lg:text-4xl", label: "text-[10px] lg:text-[11px]", badge: "text-xs px-1.5 py-px lg:text-sm lg:px-2" },
+      // 3+ values: 3 per row on a phone, 2 per row in a capped-width grid on desktop (fills the column's height).
+      sm: { wrap: "lg:max-w-[23rem] lg:mx-auto", basis: "basis-[calc(33.333%-0.5rem)] lg:basis-[calc(50%-0.375rem)]", pad: "px-2 py-1.5 lg:p-3", name: "text-[10px] lg:text-xs", value: "text-xl lg:text-3xl", label: "text-[10px] lg:text-[11px]", badge: "text-xs px-1.5 py-px lg:text-sm lg:px-2" },
+    };
+
+    // Variant C templates: A's light layout, B's colours, one screen.
+    window.VIEW = {
+      // Only scroll the result into view when it doesn't fit on screen.
+      revealWhen: (r) => r.bottom > innerHeight + 1,
+
+      storeTile: (s, on) => `
+        <label class="relative basis-[calc(25%-0.29rem)]">
+          <input type="radio" name="store" value="${s.id}" class="peer sr-only" ${on ? "checked" : ""} />
+          <div class="flex h-full flex-col items-center gap-1 rounded-xl border-2 border-line bg-white px-0.5 py-1.5 text-center transition
+                      hover:border-purple/30 peer-checked:border-navy peer-checked:bg-lavender
+                      peer-focus-visible:ring-4 peer-focus-visible:ring-purple/30 lg:py-2">
+            <span class="grid size-7 place-items-center rounded-lg text-white lg:size-8" style="background:${s.color}">
+              <i data-lucide="${s.icon}" class="size-4"></i>
+            </span>
+            <span class="text-xs font-bold leading-[1.15] lg:text-[13px]">${s.name}</span>
+            ${s.sub ? `<span class="-mt-0.5 text-[10px] leading-tight text-muted">${s.sub}</span>` : ""}
+          </div>
+          <span class="brand-grad pointer-events-none absolute -top-1 -left-1 hidden size-5 place-items-center rounded-full text-white shadow peer-checked:grid">
+            <i data-lucide="check" class="size-3.5" stroke-width="3"></i>
+          </span>
+        </label>`,
+
+      storesError: (m, retry) => `
+        <div class="flex w-full flex-col items-center gap-2 rounded-xl border-2 border-red/40 bg-[#FFF0F1] p-3 text-center">
+          <p class="flex items-center gap-1.5 text-sm font-bold text-coral-dark"><i data-lucide="wifi-off" class="size-4 shrink-0"></i>${m}</p>
+          <button id="stores-retry" type="button"
+                  class="flex h-11 items-center gap-1.5 rounded-xl bg-navy px-5 text-sm font-bold text-white transition hover:bg-navy-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-purple/30">
+            <i data-lucide="refresh-cw" class="size-4"></i>${retry}
+          </button>
+        </div>`,
+
+      errorMsg: (m) => `
+        <span class="flex items-center gap-1.5 text-[13px] font-medium text-coral-dark">
+          <i data-lucide="circle-alert" class="size-4 shrink-0"></i>${m}
+        </span>`,
+
+      btnIdle: () => `<i data-lucide="calculator" class="size-5"></i> חשב`,
+      btnLoading: () => `<i data-lucide="loader-circle" class="size-5 animate-spin"></i> מחשב...`,
+      waking: (m) => `
+        <span class="flex items-center justify-center gap-1.5 text-xs font-bold text-purple">
+          <i data-lucide="alarm-clock" class="size-3.5 shrink-0"></i>${m}
+        </span>`,
+
+      giftCard: (s, value, count, z) => `
+        <div class="relative ${z.basis} pe-1 pb-1 lg:pe-1.5 lg:pb-1.5">
+          ${count > 1 ? `<div class="brand-grad absolute inset-0 top-1 right-1 rounded-xl opacity-45 lg:top-1.5 lg:right-1.5 lg:rounded-2xl"></div>` : ""}
+          <div class="brand-grad relative flex aspect-[1.6] flex-col justify-between overflow-hidden rounded-xl ${z.pad} text-white shadow-md shadow-purple/20 lg:rounded-2xl">
+            <div class="absolute -top-5 -left-5 size-16 rounded-full border-[8px] border-white/10 lg:size-24 lg:border-[12px]"></div>
+            <div class="flex items-center gap-1 ${z.name} font-bold leading-none">
+              <span class="grid size-3.5 shrink-0 place-items-center rounded-full lg:size-5" style="background:${s.color}"><i data-lucide="${s.icon}" class="size-2.5 lg:size-3"></i></span>
+              <span class="truncate">${s.name}</span>
+            </div>
+            <div class="${z.value} font-black leading-none tracking-tight">${money(value)}</div>
+            <div class="${z.label} leading-none opacity-85">כרטיס מתנה</div>
+          </div>
+          <span class="absolute -top-1.5 -left-1.5 rounded-full bg-mint ${z.badge} font-black text-navy shadow ring-2 ring-white">${times(count)}</span>
+        </div>`,
+
+      result: (r, s) => {
+        const entries = Object.entries(r.cards).map(([v, n]) => [Number(v), n]).sort((a, b) => b[0] - a[0]);
+        const z = CARD[entries.length === 1 ? "one" : entries.length === 2 ? "lg" : "sm"];
+        const perfect = r.wasted === 0;
+        return `
+        <div class="flex flex-col rounded-2xl border border-line bg-white p-3 shadow-sm lg:p-5">
+          <p class="mb-2.5 flex items-center gap-1.5 text-base font-black lg:text-2xl">
+            <i data-lucide="circle-check-big" class="size-5 text-[#15803D] lg:size-6"></i>מה לקנות ${inStore(s)}
+          </p>
+          <div class="flex flex-1 items-center">
+            <div class="flex w-full flex-wrap justify-center gap-x-3 gap-y-2.5 lg:gap-y-3 ${z.wrap || ""}">
+              ${entries.map(([v, n]) => VIEW.giftCard(s, v, n, z)).join("")}
+            </div>
+          </div>
+          <div class="mt-2.5 grid grid-cols-3 gap-1.5 text-center lg:mt-4 lg:gap-2.5">
+            <div class="flex flex-col justify-center rounded-xl bg-mist px-1 py-1.5 lg:py-3">
+              <p class="text-[11px] text-muted lg:text-sm">נוצל</p>
+              <p class="text-lg font-black leading-tight lg:text-3xl">${money(r.used)}</p>
+            </div>
+            <div class="flex flex-col justify-center rounded-xl px-1 py-1.5 text-navy shadow-md lg:py-3 ${perfect ? "bg-mint shadow-mint/40" : "bg-coral shadow-coral/40"}">
+              <p class="flex items-center justify-center gap-1 text-[11px] font-black lg:text-sm">
+                <i data-lucide="${perfect ? "party-popper" : "trash-2"}" class="size-3 lg:size-4"></i>בוזבז
+              </p>
+              <p class="text-lg font-black leading-tight lg:text-3xl">${money(r.wasted)}</p>
+              ${perfect ? `<p class="text-[10px] font-black leading-tight lg:text-xs">בלי בזבוז</p>` : ""}
+            </div>
+            <div class="flex flex-col items-center justify-center gap-0.5 rounded-xl bg-mist px-1 py-1.5 lg:gap-1 lg:py-3">
+              <i data-lucide="layers" class="size-3.5 text-muted lg:size-5"></i>
+              <p class="text-sm font-black leading-tight lg:text-xl">${cardsWord(r.numCards)}</p>
+            </div>
+          </div>
+        </div>`;
+      },
+
+      below: (r, s) => `
+        <div class="flex flex-col justify-center rounded-2xl bg-amber p-3 text-navy shadow-md shadow-[#B45309]/15 lg:items-center lg:p-8 lg:text-center">
+          <div class="flex items-start gap-2.5 lg:flex-col lg:items-center lg:gap-4">
+            <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-navy text-amber lg:size-16 lg:rounded-2xl">
+              <i data-lucide="triangle-alert" class="size-5 lg:size-8"></i>
+            </span>
+            <div>
+              <p class="text-base font-black leading-tight lg:text-3xl">הסכום קטן מהכרטיס הקטן ביותר</p>
+              <p class="mt-1 text-sm lg:mt-3 lg:text-lg">הכרטיס הקטן ביותר ${inStore(s)} הוא ${money(r.minCard)}, ונשארו לך ${money(r.wasted)}.</p>
+              <p class="mt-2 inline-flex items-center gap-1 rounded-lg bg-navy px-2 py-1 text-xs font-black text-amber lg:mt-5 lg:gap-1.5 lg:rounded-xl lg:px-4 lg:py-2 lg:text-lg">
+                <i data-lucide="trash-2" class="size-3.5 lg:size-5"></i>בוזבז ${money(r.wasted)}
+              </p>
+            </div>
+          </div>
+        </div>`,
+
+      serverError: (m) => `
+        <div class="flex items-center gap-2.5 rounded-2xl border-2 border-red/50 bg-[#FFF0F1] p-3 text-coral-dark lg:flex-col lg:justify-center lg:gap-4 lg:p-8 lg:text-center">
+          <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-red text-white lg:size-16 lg:rounded-2xl"><i data-lucide="wifi-off" class="size-5 lg:size-8"></i></span>
+          <p class="font-bold lg:text-2xl lg:font-black">${m}</p>
+        </div>`,
+
+      empty: () => `
+        <div class="flex items-center gap-3 rounded-2xl border-2 border-dashed border-line bg-white/60 p-3 lg:flex-col lg:justify-center lg:gap-4 lg:p-8 lg:text-center">
+          <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-lavender text-purple lg:size-20 lg:rounded-3xl"><i data-lucide="gift" class="size-5 lg:size-10"></i></span>
+          <div>
+            <p class="text-sm font-bold lg:text-2xl lg:font-black">כאן יופיעו הכרטיסים לקנייה</p>
+            <p class="text-xs text-muted lg:mt-1.5 lg:text-base">בוחרים חנות, מזינים סכום ולוחצים על חשב</p>
+          </div>
+        </div>`,
+
+      loading: () => `
+        <div class="flex flex-col rounded-2xl border border-line bg-white p-3 shadow-sm lg:p-5" aria-busy="true">
+          <div class="mb-2.5 h-5 w-36 animate-pulse rounded-md bg-lavender lg:mb-4 lg:h-7 lg:w-56"></div>
+          <div class="flex flex-1 items-center">
+            <div class="grid w-full grid-cols-2 gap-3">
+              <div class="aspect-[1.6] animate-pulse rounded-xl bg-lavender lg:rounded-2xl"></div>
+              <div class="aspect-[1.6] animate-pulse rounded-xl bg-lavender lg:rounded-2xl"></div>
+            </div>
+          </div>
+          <div class="mt-2.5 grid grid-cols-3 gap-1.5 lg:mt-4 lg:gap-2.5">
+            <div class="h-14 animate-pulse rounded-xl bg-mist lg:h-20"></div>
+            <div class="h-14 animate-pulse rounded-xl bg-mist lg:h-20"></div>
+            <div class="h-14 animate-pulse rounded-xl bg-mist lg:h-20"></div>
+          </div>
+        </div>`,
+    };
+  </script>
+  <script>loadLocal("js", "mock.js");</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "cibus-optimizer-e2e",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Playwright end-to-end tests (owner: ella). Needs the frontend dev server on :5173 and the backend on :5001.",
+  "scripts": {
+    "test": "playwright test --project=chromium",
+    "test:webkit": "playwright test --project=webkit",
+    "test:smoke": "playwright test --project=chromium --grep @smoke",
+    "report": "playwright show-report",
+    "test:live": "playwright test --project=live --project=live-iphone --grep-invert @coldstart",
+    "test:coldstart": "playwright test --project=live --grep @coldstart"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

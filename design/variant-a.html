@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-store" />
+  <link rel="icon" href="data:," />
+  <title>מחשבון כרטיסי מתנה</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: "Heebo", system-ui, sans-serif;
+      --color-navy: #231B49;
+      --color-navy-2: #2A295C;
+      --color-coral: #FF6770;
+      --color-coral-dark: #B92D3A;
+      --color-red: #EA444E;
+      --color-mint: #6BE770;
+      --color-purple: #5600CA;
+      --color-lavender: #EFEDF7;
+      --color-mist: #F6F5F7;
+      --color-line: #E0DEE5;
+      --color-muted: #5B5770;
+    }
+    html.clean #preview-bar { display: none; }
+    html.clean { scrollbar-width: none; }
+    html:not(.clean) body { padding-bottom: 5rem; }
+    #amount-box[data-invalid="1"] { @apply border-red bg-[#FFF5F6] ring-4 ring-red/15; }
+    #preview-bar a[aria-current="true"] { @apply bg-coral text-navy; }
+    #amount:placeholder-shown { @apply text-2xl font-medium; }
+  </style>
+  <!-- Cache-busting: every local file gets a fresh ?v=<load time>, so a normal reload never mixes old and new files. -->
+  <script>
+    window.ASSET_V = Date.now();
+    function loadLocal(kind, src) {
+      const url = src + "?v=" + window.ASSET_V;
+      document.write(kind === "css" ? '<link rel="stylesheet" href="' + url + '">' : '<script src="' + url + '"><\/script>');
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-mist font-sans text-navy antialiased">
+
+  <header class="mx-auto max-w-5xl px-5 pt-6 pb-4 lg:pt-10">
+    <div class="flex items-center gap-3">
+      <div class="grid size-11 place-items-center rounded-2xl bg-navy text-coral shadow-sm">
+        <i data-lucide="ticket-percent" class="size-6"></i>
+      </div>
+      <div>
+        <h1 class="text-2xl font-black leading-tight lg:text-3xl">מחשבון כרטיסי מתנה</h1>
+        <p class="text-sm text-muted">מה הכי משתלם לקנות ביתרת הסיבוס</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto grid max-w-5xl gap-4 px-5 pb-8 lg:grid-cols-2 lg:items-start lg:gap-6">
+    <!-- Form column (right on desktop, because RTL) -->
+    <form id="calc-form" novalidate class="space-y-4">
+      <section class="rounded-3xl border border-line bg-white p-4 shadow-sm sm:p-5">
+        <h2 id="stores-title" class="mb-3 flex items-center gap-2 text-base font-bold">
+          <span class="grid size-6 place-items-center rounded-full bg-lavender text-xs font-black" aria-hidden="true">1</span>
+          באיזו חנות?
+        </h2>
+        <div id="stores" role="radiogroup" aria-labelledby="stores-title" aria-describedby="store-error" class="flex flex-wrap justify-center gap-2"></div>
+        <p id="store-error" role="alert" hidden class="mt-2"></p>
+      </section>
+
+      <section class="rounded-3xl border border-line bg-white p-4 shadow-sm sm:p-5">
+        <h2 class="mb-3 flex items-center gap-2 text-base font-bold">
+          <span class="grid size-6 place-items-center rounded-full bg-lavender text-xs font-black" aria-hidden="true">2</span>
+          <label for="amount">כמה נשאר בסיבוס?</label>
+        </h2>
+        <div id="amount-box" class="flex items-center gap-2 rounded-2xl border-2 border-line bg-white px-4 transition focus-within:border-navy focus-within:ring-4 focus-within:ring-navy/10">
+          <input id="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="לדוגמה 53.5" dir="auto"
+                 aria-describedby="amount-error" aria-invalid="false"
+                 class="h-20 w-full min-w-0 bg-transparent text-right text-5xl font-black tracking-tight placeholder:text-[#A9A5B8] focus:outline-none" />
+          <span class="text-4xl font-black text-coral" aria-hidden="true">₪</span>
+        </div>
+        <p id="amount-error" role="alert" hidden class="mt-2"></p>
+        <div id="chips" role="group" aria-label="סכומים מהירים" class="mt-3 grid grid-cols-3 gap-2"></div>
+      </section>
+
+      <div>
+        <button id="calc" type="submit"
+                class="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-navy text-lg font-bold text-white shadow-lg shadow-navy/20 transition hover:bg-navy-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-coral/60 active:scale-[.99] disabled:cursor-wait disabled:opacity-80"></button>
+        <p id="waking" hidden class="mt-2" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <!-- Result column -->
+    <section aria-labelledby="result-title" class="lg:sticky lg:top-6">
+      <h2 id="result-title" class="sr-only">התוצאה</h2>
+      <div id="result" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="mx-auto max-w-5xl px-5 pb-8 text-center text-xs text-muted">
+    כלי אישי ולא רשמי. אינו קשור לסיבוס.
+  </footer>
+
+  <!-- Design-preview state switcher (not part of the app). Add ?clean to the URL to hide it. -->
+  <nav id="preview-bar" dir="rtl" class="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-navy/95 px-3 py-2 text-xs text-white backdrop-blur">
+    <div class="mx-auto flex max-w-5xl items-center gap-1 overflow-x-auto whitespace-nowrap">
+      <span class="ms-1 me-2 font-bold text-coral">תצוגת עיצוב A</span>
+      <a data-preset="empty" href="#empty" class="rounded-full px-3 py-1 hover:bg-white/10">ריק</a>
+      <a data-preset="normal" href="#normal" class="rounded-full px-3 py-1 hover:bg-white/10">בזבוז ₪3</a>
+      <a data-preset="zero" href="#zero" class="rounded-full px-3 py-1 hover:bg-white/10">בלי בזבוז</a>
+      <a data-preset="multi" href="#multi" class="rounded-full px-3 py-1 hover:bg-white/10">3 כרטיסים</a>
+      <a data-preset="stack" href="#stack" class="rounded-full px-3 py-1 hover:bg-white/10">×2</a>
+      <a data-preset="below" href="#below" class="rounded-full px-3 py-1 hover:bg-white/10">מתחת למינימום</a>
+      <a data-preset="error" href="#error" class="rounded-full px-3 py-1 hover:bg-white/10">שגיאת קלט</a>
+      <a data-preset="loading" href="#loading" class="rounded-full px-3 py-1 hover:bg-white/10">טעינה</a>
+      <a data-preset="server" href="#server" class="rounded-full px-3 py-1 hover:bg-white/10">שגיאת שרת</a>
+      <a href="variant-b.html" class="ms-auto rounded-full border border-white/30 px-3 py-1 hover:bg-white/10">לעיצוב B ←</a>
+    </div>
+  </nav>
+
+  <script>
+    // Variant A templates: light, white cards, navy + coral accents.
+    window.VIEW = {
+      storeTile: (s, on) => `
+        <label class="relative basis-[calc(25%-0.375rem)] cursor-pointer">
+          <input type="radio" name="store" value="${s.id}" class="peer sr-only" ${on ? "checked" : ""} />
+          <div class="flex h-full flex-col items-center gap-1.5 rounded-2xl border-2 border-line bg-white px-1 py-2.5 text-center transition
+                      hover:border-navy/40 peer-checked:border-navy peer-checked:bg-lavender
+                      peer-focus-visible:ring-4 peer-focus-visible:ring-coral/50">
+            <span class="grid size-10 place-items-center rounded-xl text-white shadow-sm" style="background:${s.color}">
+              <i data-lucide="${s.icon}" class="size-5"></i>
+            </span>
+            <span class="text-[13px] font-bold leading-tight">${s.name}</span>
+            ${s.sub ? `<span class="-mt-1 text-[11px] leading-tight text-muted">${s.sub}</span>` : ""}
+          </div>
+          <span class="pointer-events-none absolute -top-1.5 -left-1.5 hidden size-6 place-items-center rounded-full bg-coral text-navy shadow peer-checked:grid">
+            <i data-lucide="check" class="size-4" stroke-width="3"></i>
+          </span>
+        </label>`,
+
+      chip: (v) => `
+        <button type="button" data-v="${v}"
+                class="rounded-full border border-line bg-mist py-2 text-sm font-bold transition hover:border-navy hover:bg-lavender focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-coral/50">
+          ${money(v)}
+        </button>`,
+
+      errorMsg: (m) => `
+        <span class="flex items-center gap-1.5 text-sm font-medium text-coral-dark">
+          <i data-lucide="circle-alert" class="size-4 shrink-0"></i>${m}
+        </span>`,
+
+      btnIdle: () => `<i data-lucide="calculator" class="size-5"></i> חשב`,
+      btnLoading: () => `<i data-lucide="loader-circle" class="size-5 animate-spin"></i> מחשב...`,
+      waking: (m) => `
+        <span class="flex items-center justify-center gap-1.5 text-sm text-muted">
+          <i data-lucide="coffee" class="size-4 shrink-0"></i>${m}
+        </span>`,
+
+      giftCard: (s, value, count) => `
+        <div class="relative basis-[calc(50%-0.375rem)] pe-2 pb-2">
+          ${count > 1 ? `<div class="absolute inset-0 top-2 right-2 rounded-2xl opacity-40" style="background:${s.color}"></div>` : ""}
+          <div class="relative flex aspect-[1.6] flex-col justify-between overflow-hidden rounded-2xl p-3 text-white shadow-md"
+               style="background:linear-gradient(135deg, ${s.color}, color-mix(in oklab, ${s.color} 55%, #231B49))">
+            <div class="absolute -bottom-8 -left-8 size-24 rounded-full bg-white/10"></div>
+            <div class="flex items-center gap-1.5 text-xs font-medium opacity-90">
+              <i data-lucide="${s.icon}" class="size-3.5"></i>${s.name}
+            </div>
+            <div class="text-3xl font-black tracking-tight">${money(value)}</div>
+            <div class="text-[11px] opacity-80">כרטיס מתנה</div>
+          </div>
+          <span class="absolute -top-2 -left-2 rounded-full bg-navy px-2.5 py-0.5 text-sm font-black text-white shadow ring-2 ring-white">${times(count)}</span>
+        </div>`,
+
+      result: (r, s) => {
+        const entries = Object.entries(r.cards).map(([v, n]) => [Number(v), n]).sort((a, b) => b[0] - a[0]);
+        const perfect = r.wasted === 0;
+        return `
+        <div class="rounded-3xl border border-line bg-white p-4 shadow-sm sm:p-5">
+          <div class="mb-4 flex items-center gap-3">
+            <span class="grid size-10 place-items-center rounded-full bg-mint/25 text-[#15803D]"><i data-lucide="circle-check-big" class="size-6"></i></span>
+            <p class="text-lg font-black leading-tight">מה לקנות ${inStore(s)}</p>
+          </div>
+          <div class="flex flex-wrap justify-center gap-x-3 gap-y-4">
+            ${entries.map(([v, n]) => VIEW.giftCard(s, v, n)).join("")}
+          </div>
+          <div class="mt-5 grid grid-cols-3 gap-2 text-center">
+            <div class="flex flex-col justify-center rounded-2xl bg-mist p-3">
+              <p class="text-xs text-muted">נוצל</p>
+              <p class="text-xl font-black">${money(r.used)}</p>
+            </div>
+            <div class="flex flex-col justify-center rounded-2xl border-2 p-2.5 ${perfect ? "border-mint bg-mint/25 text-[#166534]" : "border-coral bg-[#FFE9EA] text-coral-dark"}">
+              <p class="flex items-center justify-center gap-1 text-xs font-bold">
+                <i data-lucide="${perfect ? "sparkles" : "trash-2"}" class="size-3.5"></i>בוזבז
+              </p>
+              <p class="text-xl font-black">${money(r.wasted)}</p>
+              ${perfect ? `<p class="text-xs font-bold">בלי בזבוז</p>` : ""}
+            </div>
+            <div class="flex flex-col items-center justify-center gap-1 rounded-2xl bg-mist p-3">
+              <i data-lucide="layers" class="size-4 text-muted"></i>
+              <p class="text-base font-black leading-tight">${cardsWord(r.numCards)}</p>
+            </div>
+          </div>
+        </div>`;
+      },
+
+      below: (r, s) => `
+        <div class="rounded-3xl border-2 border-[#F5B83D] bg-[#FFF7E6] p-5 shadow-sm">
+          <div class="flex items-start gap-3">
+            <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#FFE2A8] text-[#92400E]">
+              <i data-lucide="triangle-alert" class="size-7"></i>
+            </span>
+            <div>
+              <p class="text-lg font-black leading-tight text-[#78350F]">הסכום קטן מהכרטיס הקטן ביותר</p>
+              <p class="mt-1 text-base text-[#78350F]">הכרטיס הקטן ביותר ${inStore(s)} הוא ${money(r.minCard)}, ונשארו לך ${money(r.wasted)}.</p>
+            </div>
+          </div>
+          <p class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#FFE2A8] px-3 py-1.5 text-sm font-bold text-[#78350F]">
+            <i data-lucide="trash-2" class="size-4"></i>בוזבז ${money(r.wasted)}
+          </p>
+        </div>`,
+
+      serverError: (m) => `
+        <div class="flex items-center gap-3 rounded-3xl border-2 border-red/40 bg-[#FFF5F6] p-5 text-coral-dark">
+          <i data-lucide="wifi-off" class="size-6 shrink-0"></i>
+          <p class="font-bold">${m}</p>
+        </div>`,
+
+      empty: () => `
+        <div class="grid place-items-center rounded-3xl border-2 border-dashed border-line bg-white/60 px-6 py-10 text-center">
+          <span class="mb-3 grid size-14 place-items-center rounded-2xl bg-lavender text-navy"><i data-lucide="gift" class="size-7"></i></span>
+          <p class="font-bold">כאן יופיעו הכרטיסים לקנייה</p>
+          <p class="mt-1 text-sm text-muted">בוחרים חנות, מזינים סכום ולוחצים על חשב</p>
+        </div>`,
+
+      loading: () => `
+        <div class="rounded-3xl border border-line bg-white p-5 shadow-sm" aria-busy="true">
+          <div class="mb-4 h-6 w-40 animate-pulse rounded-lg bg-lavender"></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="aspect-[1.6] animate-pulse rounded-2xl bg-lavender"></div>
+            <div class="aspect-[1.6] animate-pulse rounded-2xl bg-lavender"></div>
+          </div>
+          <div class="mt-5 grid grid-cols-3 gap-2">
+            <div class="h-16 animate-pulse rounded-2xl bg-mist"></div>
+            <div class="h-16 animate-pulse rounded-2xl bg-mist"></div>
+            <div class="h-16 animate-pulse rounded-2xl bg-mist"></div>
+          </div>
+        </div>`,
+    };
+  </script>
+  <script>loadLocal("js", "mock.js");</script>
+</body>
+</html>

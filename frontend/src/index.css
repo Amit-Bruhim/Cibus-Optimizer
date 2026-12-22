@@ -1,0 +1,37 @@
+/* Heebo is served from our own origin (PRODUCT.md 6.6): no Google Fonts request. */
+@import "./assets/fonts/heebo.css";
+@import "tailwindcss";
+
+/* Palette from design/variant-c2.html (the approved design). Cibus colours only; amber and muted are ours. */
+@theme {
+  --font-sans: "Heebo", system-ui, sans-serif;
+  --color-navy: #231B49;
+  --color-navy-2: #2A295C;
+  --color-coral: #FF6770;
+  --color-coral-dark: #B92D3A;
+  --color-red: #EA444E;
+  --color-mint: #6BE770;
+  --color-purple: #5600CA;
+  --color-lavender: #EFEDF7;
+  --color-mist: #F6F5F7;
+  --color-line: #E0DEE5;
+  --color-muted: #5B5770;
+  --color-amber: #FFC94D;
+}
+
+@layer base {
+  /* Pointer on everything clickable (Tailwind v4 resets buttons to the default cursor). PRODUCT.md 6.4 / M3 #30. */
+  button:not(:disabled), a[href], label:has(> input), [role="button"] { cursor: pointer; }
+  button:disabled { cursor: wait; }
+}
+
+@utility brand-grad {
+  background: linear-gradient(120deg, #EA444E 0%, #B5179E 55%, #5600CA 100%);
+}
+
+@utility grad-text {
+  background: linear-gradient(100deg, #EA444E 0%, #B5179E 50%, #5600CA 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

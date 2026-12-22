@@ -1,0 +1,6 @@
+flask==3.1.3
+flask-cors==6.0.5
+# PuLP 4.x no longer bundles the CBC binary; 3.3.x ships CBC for Windows, Linux and macOS.
+pulp==3.3.2
+gunicorn==27.0.1
+pytest==9.2.0

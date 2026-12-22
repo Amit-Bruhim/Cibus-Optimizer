@@ -1,0 +1,24 @@
+# Render Blueprint for the Cibus optimizer API (owner: almog). No secrets in this file.
+# Render: New -> Blueprint -> pick the GitHub repo. Settings below fill in automatically.
+services:
+  - type: web
+    name: cibus-optimizer-api
+    runtime: python
+    plan: free
+    region: frankfurt          # closest Render region to Israel
+    rootDir: backend           # build and start run inside backend/
+    buildCommand: pip install -r requirements.txt
+    # gunicorn binds 0.0.0.0:$PORT (app.py's 127.0.0.1 default only applies to `python app.py`).
+    # 512 MB / 0.1 CPU free instance: 2 worker processes x 4 threads (~60 MB each; CBC runs as a
+    # short subprocess per request). CBC stops after 5 s wall time, then an exact DP answers,
+    # so 30 s is far above the slowest possible request.
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 30 --graceful-timeout 10 --access-logfile -
+    healthCheckPath: /health
+    autoDeploy: true           # a push to the main branch redeploys (M4 #8)
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.0          # the version the backend was developed and tested on
+      # The ONLY origin allowed by CORS (M4 #7). If the Netlify site gets another name,
+      # change this one line (or the value in the Render dashboard). Comma-separate several.
+      - key: ALLOWED_ORIGINS
+        value: https://cibus-optimizer.netlify.app

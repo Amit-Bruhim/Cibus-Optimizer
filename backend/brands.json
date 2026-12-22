@@ -1,0 +1,9 @@
+[
+  {"id": "be",        "name": "BE",           "subtitle": "שופרסל פארם", "icon": "pill",          "color": "#7C3AED", "cards": [50, 100]},
+  {"id": "victory",   "name": "ויקטורי",       "subtitle": null,          "icon": "trophy",        "color": "#0284C7", "cards": [15, 30, 40, 50, 90, 100, 200]},
+  {"id": "nitzat",    "name": "ניצת הדובדבן",  "subtitle": null,          "icon": "cherry",        "color": "#E11D48", "cards": [20, 30, 40, 50, 90, 100, 150]},
+  {"id": "yummy",     "name": "יאמי",          "subtitle": null,          "icon": "cookie",        "color": "#C026D3", "cards": [40, 100, 150, 200, 300, 400]},
+  {"id": "shefa",     "name": "שפע ברכת השם",  "subtitle": null,          "icon": "wheat",         "color": "#15803D", "cards": [20, 30, 40, 50, 90, 100, 200]},
+  {"id": "shufersal", "name": "שופרסל",        "subtitle": null,          "icon": "shopping-cart", "color": "#1D4ED8", "cards": [15, 20, 30, 40, 50, 100, 200]},
+  {"id": "king",      "name": "קינג סטור",     "subtitle": null,          "icon": "crown",         "color": "#B45309", "cards": [20, 30, 40, 50, 100, 200]}
+]

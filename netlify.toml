@@ -1,0 +1,16 @@
+# Netlify build for the frontend (owner: alex). The backend is on Render (render.yaml, almog).
+# Docs: frontend/README.md, "Deploy".
+
+[build]
+  base = "frontend"          # Netlify runs the command inside this folder
+  command = "npm run build"
+  publish = "dist"           # relative to base → frontend/dist
+
+[build.environment]
+  # Node 22 LTS for the build. Netlify installs the latest 22.x, which is ≥ 22.12 (Vite 6 is fine with it).
+  # Don't add an .nvmrc/.node-version in frontend/: Netlify would let it override this.
+  NODE_VERSION = "22"
+  # The Render API URL, baked into the JS bundle at build time (it is public, not a secret).
+  # If the Render service gets a different URL, change this one line and redeploy.
+  # This file wins over a VITE_API_URL set in the Netlify UI, so change it here, not there.
+  VITE_API_URL = "https://cibus-optimizer-api.onrender.com"
