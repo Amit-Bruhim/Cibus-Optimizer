@@ -7,12 +7,12 @@ import { defineConfig, devices } from '@playwright/test';
 //
 // Projects:
 //   chromium, webkit  the full local suite (mocks, fake clocks, timing). Refuses non-local URLs.
-//   live, live-iphone M4 live smoke (tests/live.spec.ts): real requests only, no mocks.
+//   live, live-iphone M4 live smoke (tests/live.spec.ts) and live re-checks of #9/#28 (tests/live-layout.spec.ts): real requests only, no mocks.
 const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:5173';
 const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(baseURL);
 
 // The full suite intercepts requests and uses fake clocks; it must never run against the live site.
-const localOnly = isLocal ? ['**/live.spec.ts'] : ['**/*'];
+const localOnly = isLocal ? ['**/live*.spec.ts'] : ['**/*'];
 
 export default defineConfig({
   testDir: './tests',
@@ -34,7 +34,7 @@ export default defineConfig({
     // Safari engine (the CEO's phone may be an iPhone). Run with: npm run test:webkit
     { name: 'webkit', testIgnore: localOnly, use: { ...devices['Desktop Safari'] } },
     // M4 live smoke on phone profiles. Cold start (@coldstart) needs 15+ min idle: npm run test:coldstart
-    { name: 'live', testMatch: '**/live.spec.ts', timeout: 120_000, use: { ...devices['Pixel 7'] } },
-    { name: 'live-iphone', testMatch: '**/live.spec.ts', timeout: 120_000, use: { ...devices['iPhone 13'] } },
+    { name: 'live', testMatch: '**/live*.spec.ts', timeout: 120_000, use: { ...devices['Pixel 7'] } },
+    { name: 'live-iphone', testMatch: '**/live*.spec.ts', timeout: 120_000, use: { ...devices['iPhone 13'] } },
   ],
 });

@@ -3,7 +3,7 @@
 //   E2E_BASE_URL=https://cibus-optimizer.netlify.app E2E_API_URL=https://cibus-optimizer-api.onrender.com
 // and, as a rehearsal, against localhost (the backend must then run with
 // ALLOWED_ORIGINS=<the frontend origin>, or the #7 test fails by design).
-import { APIRequestContext, expect, Page, test } from '@playwright/test';
+import { APIRequestContext, expect, Page, Request, test } from '@playwright/test';
 import { API_URL, T, clean, giftCards, id, tile, tiles } from './helpers';
 
 const isLocal = (u: string) => /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/.test(u);
@@ -152,39 +152,64 @@ test.describe('@live M4 smoke', () => {
 });
 
 // Run ONLY after the backend has been idle for over 15 minutes: npm run test:coldstart
-// The waking line is watched from the moment the page opens: on a cold start the store list
+// The waking line is watched from the moment the app has rendered: on a cold start the store list
 // (from /brands) is what waits, not only חשב (see QA.md M4, cold-start gap).
+// The silence clock starts when the app is on screen, not at navigation: before the HTML and the
+// bundle arrive no app can show a message (22:30 run: Netlify took ~8 s to deliver the page).
+// Whether it was a cold start is judged by the backend's own answer times, not by the total.
 test('@coldstart #6 cold start: שופרסל 53 within 60 s, never more than 3 s without a message', async ({ page }) => {
   test.setTimeout(150_000);
   const GRACE = 3.8; // 3 s timer + polling slack
   const silent: string[] = [];
   let wakingSeen = false;
+  const api = new URL(API_URL).origin;
+  const sentAt = new Map<unknown, number>();
+  const apiTimes: string[] = [];
+  let slowestApi = 0;
+  page.on('request', (r) => { if (new URL(r.url()).origin === api) sentAt.set(r, Date.now()); });
+  const done = (r: Request, how: string) => {
+    const t0 = sentAt.get(r);
+    if (t0 === undefined || r.method() === 'OPTIONS') return;
+    const s = (Date.now() - t0) / 1000;
+    slowestApi = Math.max(slowestApi, s);
+    apiTimes.push(`${new URL(r.url()).pathname} ${how} ${s.toFixed(1)} s`);
+  };
+  page.on('requestfinished', (r) => done(r, 'ok'));
+  page.on('requestfailed', (r) => done(r, 'failed'));
+
   const start = Date.now();
   const elapsed = () => (Date.now() - start) / 1000;
-  const watch = async (phase: string, phaseStart: number) => {
+  await page.goto('/', { waitUntil: 'commit' }); // the page pings /health on load, which starts the wake-up
+  await page.waitForFunction(() => (document.getElementById('root')?.childElementCount ?? 0) > 0, null, { timeout: 30_000 });
+  const appAt = elapsed();
+  const watch = async (phase: string, phaseStart: number, finished: () => Promise<boolean>) => {
     const visible = await id(page, 'waking-line').first().isVisible();
-    if (visible) wakingSeen = true;
+    if (visible) { wakingSeen = true; return; }
     const inPhase = elapsed() - phaseStart;
-    if (!visible && inPhase > GRACE) silent.push(`${phase}: no message at ${inPhase.toFixed(1)} s`);
+    // the line hides the moment the answer lands; only count it if the answer is still missing
+    if (inPhase > GRACE && !(await finished())) silent.push(`${phase}: no message at ${inPhase.toFixed(1)} s`);
   };
-  await page.goto('/'); // the page pings /health on load, which starts the wake-up
-  while ((await tiles(page).count()) < 7) {
-    await watch('stores loading', 0);
+  const storesShown = async () => (await tiles(page).count()) >= 7;
+  while (!(await storesShown())) {
+    await expect(id(page, 'stores-load-error'), 'store list failed to load').toBeHidden({ timeout: 1 });
+    await watch('stores loading', appAt, storesShown);
     expect(elapsed(), 'stores loaded within 60 s').toBeLessThan(60);
     await page.waitForTimeout(250);
   }
   const storesAt = elapsed();
   await calcLive(page, 'shufersal', '53');
   const clickAt = elapsed();
-  while (!(await id(page, 'result-ok').isVisible())) {
-    await watch('calculating', clickAt);
+  const resultShown = () => id(page, 'result-ok').isVisible();
+  while (!(await resultShown())) {
+    await watch('calculating', clickAt, resultShown);
     expect(elapsed(), 'result within 60 s of opening the page').toBeLessThan(60);
     await page.waitForTimeout(250);
   }
   const total = elapsed();
-  test.info().annotations.push({ type: 'timing', description: `stores after ${storesAt.toFixed(1)} s, result after ${total.toFixed(1)} s, waking line seen: ${wakingSeen}` });
+  test.info().annotations.push({ type: 'timing', description: `app on screen after ${appAt.toFixed(1)} s, stores after ${storesAt.toFixed(1)} s, result after ${total.toFixed(1)} s, waking line seen: ${wakingSeen}; API: ${apiTimes.join(', ')}` });
+  console.log(test.info().annotations.at(-1)!.description);
   expect(await giftCards(page)).toEqual([{ value: 50, count: 1 }]);
-  if (total < 3) throw new Error(`Not a cold start: everything answered within ${total.toFixed(1)} s. Rerun after 15+ minutes of backend idle.`);
+  if (slowestApi < 3) throw new Error(`Not a cold start: the slowest API answer took ${slowestApi.toFixed(1)} s (${apiTimes.join(', ')}). Rerun after 15+ minutes of backend idle.`);
   expect(silent, 'waits longer than 3 s with no message').toEqual([]);
   expect(wakingSeen).toBe(true);
 });

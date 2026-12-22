@@ -116,6 +116,14 @@
 
   Reason: the original decision exists because silence makes the CEO think the app is broken, and the morning's first visit hits exactly this. It uses existing approved copy, so it is not a new design change.
 - **2026-12-22: Reset during a slow store load** (ella). Q: Does "איפוס" hide the waking line while `/brands` is still loading? Decision: No. The store-load waking line stays until the stores or the load error appear. Reset clears only a calculation's waking line. Reason: reset never cancels the store load, and hiding the line would bring back the silent wait that the cold-start decision exists to prevent.
+- **2026-12-22: M3 re-accepted by dana after the #3a change**, alongside ella's retest PASS (docs/QA.md, "M3 rerun after #3a"). 178/178 pass on the dev server and on a fresh production build. Covered:
+  - #3: the 90 s /brands limit.
+  - #3a: one waking-line under the button row, from 3 s.
+  - 6.5: reset in both orders.
+  - #28-29: no scroll and balanced columns in the new state.
+
+  M4 #6 can now pass.
+- **2026-12-22: "Powered by Netlify" badge removed** (CEO). Q: Keep the badge that Netlify injects on free-plan sites? Decision: No. The CEO turned it off with the free dashboard switch, so there is no cost. alice confirmed that the live HTML no longer injects the badge script. Reason: it isn't part of the approved C2 design, and as a fixed overlay it can cover content on a phone. ella re-checks M4 #9 and M3 #28 on the live URL as part of the M4 runs.
 - **2026-12-22: Result scrolls into view on phones.** Q: On a 390×844 screen the result starts near the bottom edge. Must it be visible? Decision: Yes. After a result or the server error appears, the page scrolls so its top is in view. Reason: otherwise the CEO taps "חשב" and may not see that anything happened. This is an M3 requirement, not M1.
 
 ## Technical (owner: alice)

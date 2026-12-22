@@ -19,6 +19,6 @@ Point the live smoke at the deployed site; localhost stays the default:
 E2E_BASE_URL=https://cibus-optimizer.netlify.app E2E_API_URL=https://cibus-optimizer-api.onrender.com npm run test:live
 E2E_BASE_URL=... E2E_API_URL=... npm run test:coldstart   # only after 15+ minutes of backend idle
 ```
-`test:live` runs `tests/live.spec.ts` (M4 #3, #4, #5, #7, #9, #10) on Pixel 7 and iPhone 13 profiles, with real requests only.
+`test:live` runs `tests/live.spec.ts` (M4 #3, #4, #5, #7, #9, #10) and `tests/live-layout.spec.ts` (#9 no Netlify-injected script, M3 #28 no scroll in the states reachable without mocks) on Pixel 7 and iPhone 13 profiles, with real requests only.
 The full suite (`npm test`, `npm run test:webkit`) uses mocks and fake clocks, so it refuses to run against a non-localhost URL.
 Local rehearsal: run the backend with `ALLOWED_ORIGINS=<frontend origin>` (e.g. `http://localhost:4180` for `vite preview --port 4180`), otherwise the #7 CORS test fails by design.

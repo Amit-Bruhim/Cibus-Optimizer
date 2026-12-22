@@ -268,5 +268,34 @@ Resolved by dana: the hook is the existing `waking-line` under the buttons (not 
 ### Final pre-push check (2026-12-22, 21:55): GO
 - `git add -A --dry-run`: 85 files, identical to the previous audit. No `.env` (only the two `.env.example`), no `node_modules` / `.venv` / `dist` / test output / reports / screenshots / `.playwright-mcp` / `.claude`. The secret scan is clean, there are no local paths, and the lockfiles resolve only from registry.npmjs.org.
 - #1: `main` has no commits and no remote.
-- almog's CORS hardening verified: trailing `/`, uppercase and surrounding spaces in `ALLOWED_ORIGINS` are normalised (the site is allowed, example.com is not); `…/path`, a bare host or a non-URL makes the app refuse to start. An unset value is still `*` (local default); render.yaml sets the value, and live #7 checks it.
+- almog's CORS hardening verified: trailing `/`, uppercase and surrounding spaces in `ALLOWED_ORIGINS` are normalised (the site is allowed, example.com is not); `…/path`, a bare host or a non-URL makes the app refuse to start. An unset value is still `*` (local default), but on Render (env `RENDER` set) the app now logs a WARNING (verified; no warning locally). render.yaml sets the value, and live #7 checks it. Both CORS Minors are closed.
+
+### After the push (2026-12-22)
+- **#1: PASS.** alice pushed only after the CEO approved the public repo and the push: `main` at `365ec34`, remote `github.com/Amit-Bruhim/Cibus-Optimizer`.
+- **#2: PASS on the published tree.** `git ls-tree -r origin/main` gives 85 files, identical to the audited list. No forbidden paths. `git grep` on `365ec34` finds no secret patterns and no local paths. The commit author email is the GitHub noreply address.
+- Not yet pushed: later edits to docs/QA.md and docs/DECISIONS.md (next push).
+
 - Still to do after the push (live): `npm run test:live` (#3, #4, #5, #7, #9, #10), `npm run test:coldstart` after 15+ min idle (#6), and the #8 redeploy check.
+
+### Live smoke (2026-12-22, 22:11:46-22:12:24): PASS
+`npm run test:live` against https://cibus-optimizer.netlify.app and https://cibus-optimizer-api.onrender.com, on the Pixel 7 (Chromium) and iPhone 13 (WebKit) profiles: **20/20 passed** (37.4 s). The backend was already awake (0.5 s / 0.3 s).
+- **#3 PASS:** `/health` 200.
+- **#4 PASS:** HTTPS, all 7 stores, and http redirects to https.
+- **#5 PASS** (3 phone flows on each device): שופרסל 53 → 1 × ₪50, wasted ₪3; יאמי 35 → below-minimum state; an empty amount → יש להזין סכום, with no request sent.
+- **#7 PASS:** the Netlify origin gets ACAO on 200, on 400 and on the preflight. example.com, the http/https swap and `<site>.evil.com` get none.
+- **#9 PASS:** the page only touches the site origin and the API, and Heebo is served from the site origin.
+- **#10 PASS** (awake, Pixel / iPhone): yummy 9999 at 264/288 ms, king 10000 at 272/242 ms, victory 345 at 877/448 ms. All are under 5 s.
+- Not covered here: #6 (cold start, run after 15+ min idle) and #8 (next approved push).
+- Real phone: the CEO checked the live site on their own phone and it passed (reported by alice, 2026-12-22). I did not run that check myself.
+
+### #6 cold start, first attempt (2026-12-22, 22:30): INCONCLUSIVE (not a cold start)
+The backend was idle from my side since 22:12:24. The run failed with "stores loading: no message at 8.8 s", but the trace shows that no cold start took place, so this counts as no result, not as an app bug:
+- Render was warm. `/health` answered in 0.08 s (server wait) and `/brands` in 0.09 s. Something reached the backend between 22:12 and 22:30, most likely the CEO's phone check.
+- The 8.8 s of silence was the page itself. Netlify took about 8 s to deliver the HTML (edge cache miss, `fwd=miss` on every file), and the JS bundle was only requested 8 s after navigation. No app can show a message before its bundle has loaded.
+- Two flaws in my test, now fixed in `e2e/tests/live.spec.ts`:
+  - The silence clock started at navigation. It now starts when the app has rendered into `#root`.
+  - "Not a cold start" was judged by the total time, so the slow page load hid a warm backend. It is now judged by the API's own answer times: inconclusive unless one took 3 s or more.
+  - Also closed: a race where the line hides at the moment the stores or the result land.
+- Rehearsed locally on a warm backend (Pixel 7 and iPhone 13 profiles): it correctly reports "Not a cold start", with no false silence.
+- Note for #9: the live HTML holds a Netlify-injected HTML comment (a marketing link to netlify.new). It is a comment only, with no request and no script, so #9 still holds. My new #9 live check (`e2e/tests/live-layout.spec.ts`) fails on any `/.netlify/` script, `/.netlify/` request or element outside `#root`.
+- Next: rerun #6 after 15+ min with no traffic to the site or the API, after the next push and the #8 check.
