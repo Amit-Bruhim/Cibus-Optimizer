@@ -291,7 +291,7 @@ Resolved by dana: the hook is the existing `waking-line` under the buttons (not 
 ### #6 cold start, first attempt (2026-12-22, 22:30): INCONCLUSIVE (not a cold start)
 The backend was idle from my side since 22:12:24. The run failed with "stores loading: no message at 8.8 s", but the trace shows that no cold start took place, so this counts as no result, not as an app bug:
 - Render was warm. `/health` answered in 0.08 s (server wait) and `/brands` in 0.09 s. Something reached the backend between 22:12 and 22:30, most likely the CEO's phone check.
-- The 8.8 s of silence was the page itself. Netlify took about 8 s to deliver the HTML (edge cache miss, `fwd=miss` on every file), and the JS bundle was only requested 8 s after navigation. No app can show a message before its bundle has loaded.
+- The 8.8 s of silence was the page itself. The HTML's first byte came about 8 s after navigation, and the JS bundle was only requested after that. No app can show a message before its bundle has loaded. (Corrected at 22:58: at first I blamed a Netlify edge cache miss. The trace shows the request left the browser late, and the network part took only 0.7 s; see "Page delivery" below.)
 - Two flaws in my test, now fixed in `e2e/tests/live.spec.ts`:
   - The silence clock started at navigation. It now starts when the app has rendered into `#root`.
   - "Not a cold start" was judged by the total time, so the slow page load hid a warm backend. It is now judged by the API's own answer times: inconclusive unless one took 3 s or more.
@@ -299,3 +299,20 @@ The backend was idle from my side since 22:12:24. The run failed with "stores lo
 - Rehearsed locally on a warm backend (Pixel 7 and iPhone 13 profiles): it correctly reports "Not a cold start", with no false silence.
 - Note for #9: the live HTML holds a Netlify-injected HTML comment (a marketing link to netlify.new). It is a comment only, with no request and no script, so #9 still holds. My new #9 live check (`e2e/tests/live-layout.spec.ts`) fails on any `/.netlify/` script, `/.netlify/` request or element outside `#root`.
 - Next: rerun #6 after 15+ min with no traffic to the site or the API, after the next push and the #8 check.
+
+### After the push of eb2651a (2026-12-22, 22:42-22:56)
+- **#6 cold start: PASS** (22:52:31, Pixel 7 profile, one run). Nothing had touched the backend since 22:30:14, and Render did not redeploy (see #8), so it really was cold. `/health` and `/brands` took 13.4 s. The waking line showed. Once the app was on screen (8.4 s), no wait went over 3 s without a message. Stores came at 22.0 s, and the שופרסל 53 result (₪50 x1) at 22.5 s, under the 60 s limit.
+- **test:live: 32/32 PASS** (22:54-22:56, Pixel 7 and iPhone 13):
+  - #3, #4, #5 x3, #7, #9 and #10 x3 pass. Awake timings were 0.26-0.29 s.
+  - **#9 re-check after the badge removal: PASS.** No `/.netlify/` script or request, and nothing outside `#root`. The Netlify HTML comment stays (dana, DECISIONS.md).
+  - **M3 #28 on live: PASS.** No vertical or horizontal scroll at 390x844, 1366x657, 1536x730 and 1920x945, in empty, normal, zero waste, ויקטורי 345, שופרסל 285, יאמי 35 and both errors. At 375x667 the חשב row is above the fold on load and with both errors. The four mocked states stay covered by the local suite (gap accepted by dana).
+- **#8 auto-redeploy: NOT VERIFIED.** eb2651a changed only README, images/, docs/ and e2e/.
+  - Render: GitHub shows a Render deployment for 365ec34 but none for eb2651a, 14 min after the push. The backend was still cold at 22:52, so no new instance started. With `rootDir: backend`, Render only auto-deploys when files under `backend/` change.
+  - Netlify: there is no public signal (no deploy id in the headers, no GitHub status), and the bundle would be identical either way. Its base is `frontend/`, which this push didn't touch either.
+  - Asked dana whether #8 means "the service whose folder changed redeploys". Asked alice for the Render and Netlify dashboard entries for eb2651a. The real check needs a push that touches `backend/` and `frontend/`.
+- **Page delivery (dana's request; not an M4 criterion):**
+  - Normal visits are fast. curl first byte was 0.2-0.4 s (10 tries). Ten fresh-browser visits (Chromium and WebKit, with the API blocked so the backend stayed idle) loaded fully in 0.35-1.1 s. Every page in the post-push suite opened within its 1.4-2.7 s tests.
+  - The slow case: the first page of a test run after a long idle took about 8 s to its first byte. That happened at 22:11 (#4, 8.7 s), 22:30 and 22:52 (first byte 7.79 s, first paint 8.40 s).
+  - In the 22:30 trace the request left the browser late, while the network part took only 0.7 s. That points to this machine, which is short on memory, rather than Netlify. Not proven yet: #6 now also logs when the request was sent, and a real phone on mobile data would settle it.
+- **#8 decision (dana, 22:58):** a push redeploys each service whose folder changed, with no manual steps. A docs-only push may skip both (PRODUCT.md M4 #8 reworded). There will be no dummy push. The evidence will be dashboard confirmation from alice and the CEO: auto-deploy on main, Render root = `backend`, Netlify base = `frontend`. eb2651a skipping Render is consistent with this rule. **#8 stays open until that confirmation arrives.** Future cold runs keep logging when the page request leaves the browser.
+- **M4 accepted by dana (2026-12-22).** #8 was accepted on alice's GitHub evidence: Render deployed 365ec34 and skipped the docs-only eb2651a. **Open follow-up for QA:** on the next push that touches `frontend/` or `backend/`, confirm that the matching service redeploys with no manual steps. Netlify needs it most, since it posts no commit statuses. For Netlify, check that the bundle hash changes (or the dashboard shows a deploy); for Render, check for a GitHub deployment on that commit. If either doesn't redeploy, log a bug.

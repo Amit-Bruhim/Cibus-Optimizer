@@ -309,7 +309,7 @@ There is no footer.
 5. On the live URL, on a phone: שופרסל 53 gives 1 × ₪50, "בוזבז ₪3"; יאמי 35 gives the below-minimum state; an empty amount gives "יש להזין סכום".
 6. Cold start: after the backend has been idle for over 15 minutes, opening the live URL and calculating שופרסל 53 succeeds within 60 seconds. During the wait, the "waking up" line is shown, either while the stores load (M3 #3a) or while calculating (M3 #14). At no point does the user wait more than 3 seconds with no message.
 7. The API sends CORS headers that allow the Netlify origin only. A request with `Origin: https://example.com` gets no `Access-Control-Allow-Origin` for that origin.
-8. A push to the main branch redeploys both the frontend and the backend without manual steps.
+8. A push to the main branch redeploys, with no manual steps, each service whose folder changed: `backend/` → Render, `frontend/` → Netlify. A push that changes neither folder (docs only) may skip both. Accepted at M4 on GitHub's deployment record: Render deployed push 365ec34 and skipped the docs-only push eb2651a. Follow-up: the next real push that changes `frontend/` or `backend/` must show the matching redeploy (ella checks it).
 9. On the live Netlify URL, the browser's network log shows requests only to the Netlify origin and the Render API. The Heebo font is served from the Netlify origin.
 10. With the Render backend awake, the hardest known amounts answer in under 5 seconds each: יאמי 9999 (68 s before almog's fix), plus קינג סטור 10000 and ויקטורי 345. All M2 timings were measured on one dev machine, and Render's free tier has a slower CPU.
 

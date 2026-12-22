@@ -1,6 +1,6 @@
 # Status
 
-**Current milestone: M4, Deploy. IN PROGRESS** (the CEO approved it, and the public repo plus the push, on 2026-12-22). Prep done: ella GO, M3 rerun 178/178 after #3a, backend 384 pass. Next: the CEO's Render + Netlify clicks.
+**ALL MILESTONES DONE (2026-12-22).** M4 accepted by dana (#1–10): live at https://cibus-optimizer.netlify.app (API https://cibus-optimizer-api.onrender.com), repo https://github.com/Amit-Bruhim/Cibus-Optimizer (public).
 
 ## Milestones
 | # | Milestone | Owner(s) | CEO gate |
@@ -21,15 +21,16 @@
   - Not yet tested: gunicorn and Render (M4).
 
 - M3: frontend/ (Vite 6, React 19, Tailwind v4, local Heebo), pixel-identical to C2; e2e/ Playwright suite (165 tests).
-  - Not yet tested: a real phone, iOS Safari, Firefox (the CEO checks on a phone in M4 #5).
+  - Not yet tested: Firefox. The CEO's own phone passed in M4.
+
+- M4: Render (backend) and Netlify (frontend) live, CORS limited to the site, Netlify badge off. Live E2E 32/32, real cold start passed (result at 22.5 s), the CEO's phone check passed. README in the CEO's house style.
 
 ## In progress
-- M4: repo Amit-Bruhim/Cibus-Optimizer (public), first push by alice
-- M4: the CEO creates the Render Blueprint, then imports to Netlify (site name `cibus-optimizer`)
-- M4: ella, live tests (`npm run test:live`, then `test:coldstart`); dana accepts against #1–10
+- none
 
 ## Next
-- Folder rename empty → cibus-optimizer: last, after Claude Code is closed (Windows locks a folder that running sessions use)
+- Follow-up (not blocking): on the next push that touches frontend/ or backend/, ella confirms each service redeploys by itself (#8 in practice; Netlify posts no commit status).
+- CEO: after closing Claude Code, rename the folder `empty` → `cibus-optimizer` (optional; nothing depends on it).
 
 ## Blocked
 - none

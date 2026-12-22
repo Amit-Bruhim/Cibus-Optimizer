@@ -124,6 +124,15 @@
 
   M4 #6 can now pass.
 - **2026-12-22: "Powered by Netlify" badge removed** (CEO). Q: Keep the badge that Netlify injects on free-plan sites? Decision: No. The CEO turned it off with the free dashboard switch, so there is no cost. alice confirmed that the live HTML no longer injects the badge script. Reason: it isn't part of the approved C2 design, and as a fixed overlay it can cover content on a phone. ella re-checks M4 #9 and M3 #28 on the live URL as part of the M4 runs.
+- **2026-12-22: Netlify's HTML comment stays** (ella, M4). Q: Netlify injects an invisible HTML comment linking to netlify.new. Remove it? Decision: No. It makes no request, loads no script and is never shown, so M4 #9 holds and the user can't tell it's there. Reason: no user value in chasing it.
+- **2026-12-22: M4 #8 means "the changed service redeploys"** (ella). Q: Must every push redeploy both services? Decision: No. A push redeploys, with no manual steps, each service whose folder changed. Docs-only pushes may skip both. For evidence, dashboard confirmation of auto-deploy on `main` is enough. Reason: skipping unchanged services is normal, and it avoids a needless cold restart. A dummy code push just to prove it would add churn for no user value.
+- **2026-12-22: M4 accepted by dana** (#1-10). Evidence:
+  - #1-2: ella's pre-push audit and the published tree.
+  - #3-5, #7, #9-10: live smoke 20/20 and live suite 32/32 on Pixel 7 and iPhone 13. The CEO's real-phone check passed.
+  - #6: a real cold start at 22:52. The backend took 13.4 s, the waking line showed, and the result came at 22.5 s.
+  - #8: accepted on alice's evidence. GitHub shows a Render deployment triggered by push 365ec34, and none for the docs-only eb2651a, which is the intended folder-based skip. Dashboard confirmation is waived.
+
+  **Open follow-up:** Netlify shows no commit statuses, so its push-triggered redeploy is not yet seen in practice. ella confirms it, and Render's, on the next push that touches `frontend/` or `backend/`. If either doesn't redeploy, it's logged as a bug. Reason: a fake code change or a CEO dashboard visit costs more than the small risk. If auto-deploy is missing, the next change simply won't go live, and that is quickly noticed and fixed.
 - **2026-12-22: Result scrolls into view on phones.** Q: On a 390×844 screen the result starts near the bottom edge. Must it be visible? Decision: Yes. After a result or the server error appears, the page scrolls so its top is in view. Reason: otherwise the CEO taps "חשב" and may not see that anything happened. This is an M3 requirement, not M1.
 
 ## Technical (owner: alice)

@@ -206,6 +206,14 @@ test('@coldstart #6 cold start: שופרסל 53 within 60 s, never more than 3 s
     await page.waitForTimeout(250);
   }
   const total = elapsed();
+  // dana: record the page's own delivery (before the app can show anything)
+  const nav = await page.evaluate(() => {
+    const n = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const fcp = performance.getEntriesByName('first-contentful-paint')[0];
+    return { req: n ? n.requestStart / 1000 : -1, ttfb: n ? n.responseStart / 1000 : -1, fcp: fcp ? fcp.startTime / 1000 : -1 };
+  });
+  test.info().annotations.push({ type: 'page-load', description: `request sent ${nav.req.toFixed(2)} s, first byte ${nav.ttfb.toFixed(2)} s, first contentful paint ${nav.fcp.toFixed(2)} s` });
+  console.log(test.info().annotations.at(-1)!.description);
   test.info().annotations.push({ type: 'timing', description: `app on screen after ${appAt.toFixed(1)} s, stores after ${storesAt.toFixed(1)} s, result after ${total.toFixed(1)} s, waking line seen: ${wakingSeen}; API: ${apiTimes.join(', ')}` });
   console.log(test.info().annotations.at(-1)!.description);
   expect(await giftCards(page)).toEqual([{ value: 50, count: 1 }]);
