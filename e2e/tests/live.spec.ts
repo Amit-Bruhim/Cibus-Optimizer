@@ -152,8 +152,7 @@ test.describe('@live M4 smoke', () => {
 });
 
 // Run ONLY after the backend has been idle for over 15 minutes: npm run test:coldstart
-// The waking line is watched from the moment the app has rendered: on a cold start the store list
-// (from /brands) is what waits, not only חשב (see QA.md M4, cold-start gap).
+// The store list is built into the page, so it must show at once even on a cold start; only חשב waits.
 // The silence clock starts when the app is on screen, not at navigation: before the HTML and the
 // bundle arrive no app can show a message (22:30 run: Netlify took ~8 s to deliver the page).
 // Whether it was a cold start is judged by the backend's own answer times, not by the total.
@@ -189,13 +188,8 @@ test('@coldstart #6 cold start: שופרסל 53 within 60 s, never more than 3 s
     // the line hides the moment the answer lands; only count it if the answer is still missing
     if (inPhase > GRACE && !(await finished())) silent.push(`${phase}: no message at ${inPhase.toFixed(1)} s`);
   };
-  const storesShown = async () => (await tiles(page).count()) >= 7;
-  while (!(await storesShown())) {
-    await expect(id(page, 'stores-load-error'), 'store list failed to load').toBeHidden({ timeout: 1 });
-    await watch('stores loading', appAt, storesShown);
-    expect(elapsed(), 'stores loaded within 60 s').toBeLessThan(60);
-    await page.waitForTimeout(250);
-  }
+  // the stores are built into the page: they must be there as soon as the app renders
+  await expect(tiles(page), 'stores show at once, even with the backend asleep').toHaveCount(7, { timeout: 2000 });
   const storesAt = elapsed();
   await calcLive(page, 'shufersal', '53');
   const clickAt = elapsed();

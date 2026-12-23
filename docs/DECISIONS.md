@@ -154,3 +154,8 @@
 - **2026-12-22: tailwind-merge only for real overrides.** Plain class joining uses clsx, because twMerge drops `leading-none` next to `text-*` and changed the approved design.
 - **2026-12-22: Render config (M4).** gunicorn runs with 2 workers × 4 threads and a 30 s timeout on the 512 MB free instance, in the Frankfurt region, with `runtime: python` and PYTHON_VERSION 3.13.0. CBC's 5 s limit is wall-clock time, so the DP fallback always answers in time. gunicorn can't run on Windows (no fcntl), so it is first exercised on Render.
 - **2026-12-22: Root `.gitignore`** excludes env files (except `.env.example`), venvs, node_modules, dist, test output, `design/screenshots/` and `e2e/screenshots/`. The repo is public (CEO decision).
+
+- **2026-12-23: Store list built into the page** (CEO, after launch). Q: On a cold start the CEO saw grey placeholders and the waking line instead of the stores. Decision: the frontend imports `backend/brands.json` at build time instead of calling `GET /brands`, so the stores show at once. `brands.json` stays the only place store data lives; Netlify rebuilds when it changes. Only a calculation can wait for the backend now, and it keeps the waking line after 3 s.
+  - Replaces: the store-tile skeleton, the store-list load error with "נסו שוב", the waking line during the store load, and "Reset during a slow store load" (all from 2026-12-22).
+  - `GET /brands` stays in the API for other clients and for checks; the site no longer calls it.
+  - The CEO chose not to add a keep-awake ping, so the first calculation after ~15 idle minutes still waits for the wake-up.

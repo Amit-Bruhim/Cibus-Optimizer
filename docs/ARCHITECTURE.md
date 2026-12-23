@@ -53,7 +53,7 @@ Primary goal: waste the least money. Secondary goal: use the fewest cards. Solve
   - Colours only: no Cibus logo and no "official Cibus" wording.
 - API base URL from `VITE_API_URL`.
 - Calls `/health` on load (wakes Render).
-- Loads brands from `/brands`; nothing about brands is hard-coded.
+- Imports the store list from `../backend/brands.json` at build time, so the stores show instantly even while the Render backend sleeps. Nothing about brands is hard-coded in `frontend/src`. Netlify's `ignore` rule in `netlify.toml` rebuilds the site when `frontend/` or `backend/brands.json` changes.
 - Three result states: normal (gift cards + used/wasted/count), below-minimum (amber warning card), input error (inline red).
 - Client-side validation mirrors the backend: the amount must be a number > 0.
 

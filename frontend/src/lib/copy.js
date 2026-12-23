@@ -28,6 +28,4 @@ export const COPY = {
   errNonPositive: "הסכום חייב להיות גדול מ-0",
   errTooLarge: "הסכום המקסימלי הוא ₪10,000",
   errServer: "משהו השתבש בחישוב. נסו שוב.",
-  errStores: "לא הצלחנו לטעון את רשימת החנויות",
-  retry: "נסו שוב",
 };

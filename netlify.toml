@@ -5,6 +5,9 @@
   base = "frontend"          # Netlify runs the command inside this folder
   command = "npm run build"
   publish = "dist"           # relative to base → frontend/dist
+  # The store list is built into the page from ../backend/brands.json, so rebuild when either
+  # frontend/ or that file changes (Netlify would otherwise only watch the base folder).
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../backend/brands.json"
 
 [build.environment]
   # Node 22 LTS for the build. Netlify installs the latest 22.x, which is ≥ 22.12 (Vite 6 is fine with it).

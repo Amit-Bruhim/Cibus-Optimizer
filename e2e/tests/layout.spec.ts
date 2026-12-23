@@ -7,23 +7,10 @@ const PHONE = { width: 390, height: 844 };
 const DESKTOPS = [{ width: 1366, height: 657 }, { width: 1536, height: 730 }, { width: 1920, height: 945 }];
 const VIEWPORTS = [PHONE, ...DESKTOPS];
 
-type State = 'empty' | 'normal' | 'zero' | 'four-values' | 'four-values-shufersal' | 'below-min' | 'both-errors' | 'server-error' | 'loading' | 'stores-failed' | 'stores-waking';
-const STATES: State[] = ['empty', 'normal', 'zero', 'four-values', 'four-values-shufersal', 'below-min', 'both-errors', 'server-error', 'loading', 'stores-failed', 'stores-waking'];
+type State = 'empty' | 'normal' | 'zero' | 'four-values' | 'four-values-shufersal' | 'below-min' | 'both-errors' | 'server-error' | 'loading';
+const STATES: State[] = ['empty', 'normal', 'zero', 'four-values', 'four-values-shufersal', 'below-min', 'both-errors', 'server-error', 'loading'];
 
 async function reach(page: Page, state: State) {
-  if (state === 'stores-waking') { // #3a: /brands slower than 3 s
-    await page.route('**/brands', () => { /* hold */ });
-    await page.goto('/');
-    await expect(id(page, 'waking-line')).toBeVisible({ timeout: 5000 });
-    await page.waitForTimeout(300);
-    return;
-  }
-  if (state === 'stores-failed') {
-    await page.route('**/brands', (r) => r.abort('failed'));
-    await page.goto('/');
-    await expect(id(page, 'stores-load-error')).toBeVisible();
-    return;
-  }
   if (state === 'server-error') await fulfillOptimize(page, 500, { success: false, error: T.errServer });
   const hold = state === 'loading' ? await holdOptimize(page) : null;
   await open(page);
@@ -184,9 +171,4 @@ test('#30 pointer cursor on tiles, חשב, איפוס; not on disabled חשב; t
   await expect(id(page, 'calc-button')).toBeDisabled();
   expect(await cursor(id(page, 'calc-button'))).not.toBe('pointer');
   await hold.releaseAll();
-});
-
-test('#30 pointer cursor on נסו שוב', async ({ page }) => {
-  await reach(page, 'stores-failed');
-  expect(await id(page, 'stores-retry').evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer');
 });

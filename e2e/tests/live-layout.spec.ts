@@ -1,8 +1,8 @@
 // Live re-checks after the Netlify badge was turned off (2026-12-22):
 //   M4 #9  no Netlify-injected script or element on the live page
 //   M3 #28 no scroll on the live build, in every state reachable with real requests
-// Real requests only: no route mocks, no fake clocks. The mocked states of #28 (loading, server error,
-// stores failed, stores waking) stay covered by layout.spec.ts on the same build, locally.
+// Real requests only: no route mocks, no fake clocks. The mocked states of #28 (loading, server error)
+// stay covered by layout.spec.ts on the same build, locally.
 import { expect, Page, test } from '@playwright/test';
 import { id, scrollHeight, tile, tiles } from './helpers';
 

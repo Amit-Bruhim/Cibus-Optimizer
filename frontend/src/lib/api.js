@@ -39,11 +39,6 @@ export function pingHealth() {
   fetch(API_URL + "/health").catch(() => {});
 }
 
-/** @returns {Promise<Array<{id, name, subtitle, icon, color, cards}>>} in display order */
-export function getBrands({ signal } = {}) {
-  return request("/brands", { signal });
-}
-
 /** @returns {Promise<{status: "ok"|"below_minimum", brand, amount, cards: {value, count}[], used, wasted, numCards, minCard}>} */
 export function optimize(brand, amount, { signal } = {}) {
   return request("/optimize", { body: { brand, amount }, signal });

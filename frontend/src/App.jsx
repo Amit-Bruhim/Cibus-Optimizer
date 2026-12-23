@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Calculator, LoaderCircle, RotateCcw } from "lucide-react";
 import { COPY, WAKE_AFTER_MS } from "./lib/copy.js";
 import { parseAmount } from "./lib/parse.js";
-import { getBrands, optimize, pingHealth } from "./lib/api.js";
+import { optimize, pingHealth } from "./lib/api.js";
+// The store list is built into the page from the backend's own file, so the stores show at once,
+// even while the free Render backend is still waking up. backend/brands.json stays the single source.
+import BRANDS from "../../backend/brands.json";
 import { StorePicker } from "./components/StorePicker.jsx";
 import { AmountField } from "./components/AmountField.jsx";
 import { ResultPanel } from "./components/ResultPanel.jsx";
@@ -11,9 +14,6 @@ import { WakingLine } from "./components/WakingLine.jsx";
 const EMPTY = { kind: "empty" };
 
 export default function App() {
-  const [brands, setBrands] = useState([]);
-  const [brandsStatus, setBrandsStatus] = useState("loading"); // loading | ready | error
-  const [brandsWaking, setBrandsWaking] = useState(false); // /brands slower than 3 s (M3 #3a)
   const [storeId, setStoreId] = useState(null);
   const [amount, setAmount] = useState("");
   const [storeError, setStoreError] = useState(null);
@@ -26,41 +26,16 @@ export default function App() {
   // response from an older request is ignored (M3 #27). `controller` is non-null while loading.
   const pending = useRef({ id: 0, controller: null, wakeTimer: 0 });
   const started = useRef(false);
-  const brandsWakeTimer = useRef(0);
   const firstRadioRef = useRef(null);
   const amountRef = useRef(null);
   const resultRef = useRef(null);
 
-  // GET /brands. A cold Render start can take 30-50 s: after 3 s the usual waking line under the
-  // buttons shows (M3 #3a). The request gives up after 90 s like every API call (M3 #3), which shows the error.
-  const loadBrands = useCallback(() => {
-    clearTimeout(brandsWakeTimer.current);
-    brandsWakeTimer.current = setTimeout(() => setBrandsWaking(true), WAKE_AFTER_MS);
-    getBrands()
-      .then((list) => {
-        if (!Array.isArray(list) || list.length === 0) throw new Error("bad /brands");
-        setBrands(list);
-        setBrandsStatus("ready");
-      })
-      .catch(() => setBrandsStatus("error"))
-      .finally(() => {
-        clearTimeout(brandsWakeTimer.current);
-        setBrandsWaking(false);
-      });
-  }, []);
-
-  // On load: wake the backend and load the stores, once (the ref also covers StrictMode's double effect).
+  // On load: start waking the backend while the user picks a store, once (the ref also covers StrictMode's double effect).
   useEffect(() => {
     if (started.current) return;
     started.current = true;
     pingHealth();
-    loadBrands();
-  }, [loadBrands]);
-
-  function retryBrands() {
-    setBrandsStatus("loading");
-    loadBrands();
-  }
+  }, []);
 
   /** Stop the running calculation, if any. Its response will be ignored. */
   function cancelPending() {
@@ -94,7 +69,7 @@ export default function App() {
     if (pending.current.controller) return; // already calculating: Enter or a double tap sends nothing
 
     const parsed = parseAmount(amount);
-    const store = brands.find((b) => b.id === storeId);
+    const store = BRANDS.find((b) => b.id === storeId);
     const storeErr = store ? null : COPY.errStore;
     setStoreError(storeErr);
     setAmountError(parsed.error ?? null);
@@ -167,11 +142,9 @@ export default function App() {
         {/* Form column (right on desktop, because RTL) */}
         <form id="calc-form" noValidate onSubmit={calculate} data-testid="form-column" className="space-y-2.5 lg:space-y-3">
           <StorePicker
-            status={brandsStatus}
-            brands={brands}
+            brands={BRANDS}
             selectedId={storeId}
             onSelect={selectStore}
-            onRetry={retryBrands}
             error={storeError}
             firstRadioRef={firstRadioRef}
           />
@@ -201,9 +174,8 @@ export default function App() {
                 {COPY.reset}
               </button>
             </div>
-            {/* One line for both waits: a slow calculation (M3 #14) or a slow /brands on a cold start (M3 #3a).
-                איפוס clears only the calculation part, so the store-load line survives a reset (PRODUCT.md 6.5). */}
-            <WakingLine id="waking" show={waking || (brandsStatus === "loading" && brandsWaking)} testId="waking-line" />
+            {/* Shown when a calculation waits over 3 s, e.g. while the backend wakes up (M3 #14). */}
+            <WakingLine id="waking" show={waking} testId="waking-line" />
           </div>
         </form>
 

@@ -44,7 +44,7 @@ The whole site is in Hebrew (right to left), styled in Cibus-like colours.
 - **Clear result:** gift-card visuals with ×count badges, plus how much is used, how much is wasted (green when it's ₪0) and the number of cards
 - **Below-minimum state:** a separate amber warning when the balance is smaller than the store's cheapest card
 - **Input validation:** inline Hebrew errors for empty, negative, non-numeric or too-large amounts (up to ₪10,000). Decimals work with a dot or a comma
-- **Cold-start friendly:** the free backend sleeps when idle, so the page wakes it on load and shows a "waking up" message if it takes more than 3 seconds
+- **Cold-start friendly:** the store list is built into the page, so it shows instantly even while the free backend sleeps. The page wakes the backend on load and shows a "waking up" message if a calculation waits more than 3 seconds
 - **One screen, no scrolling:** fits on a phone or a laptop screen, with a reset button
 - **Tested:** 384 backend tests (pytest) and 178 browser tests (Playwright)
 

@@ -29,7 +29,7 @@ Response `200`:
 ```
 
 ## GET /brands
-All stores, in display order (PRODUCT.md section 4). The data comes from `backend/brands.json`, which is the only place store data lives.
+All stores, in display order (PRODUCT.md section 4). The data comes from `backend/brands.json`, which is the only place store data lives. The website does not call this endpoint: it builds the same file into the page (DECISIONS.md, 2026-12-23).
 
 Response `200`:
 ```json

@@ -21,8 +21,6 @@ export const T = {
   errTooLarge: 'הסכום המקסימלי הוא ₪10,000',
   errUnknownStore: 'החנות לא נמצאה. נסו לרענן את הדף.',
   errServer: 'משהו השתבש בחישוב. נסו שוב.',
-  errStores: 'לא הצלחנו לטעון את רשימת החנויות',
-  retry: 'נסו שוב',
 };
 
 // data-testid hooks agreed with alex (frontend/README.md "Test hooks"; QA.md M3 section).

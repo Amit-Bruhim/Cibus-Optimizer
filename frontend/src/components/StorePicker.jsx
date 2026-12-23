@@ -1,14 +1,10 @@
-import { Check, RefreshCw, WifiOff } from "lucide-react";
+import { Check } from "lucide-react";
 import { COPY } from "../lib/copy.js";
 import { FieldError } from "./FieldError.jsx";
 import { StoreIcon } from "./StoreIcon.jsx";
 
-// Placeholders while /brands loads (layout only, not store data). Their height matches two rows of
-// real tiles (phone 2 × 75 px, desktop 160 px in total), so the form doesn't jump when the stores arrive.
-const SKELETON_TILES = 7;
-
-/** Step 1: store tiles from GET /brands (design/variant-c2.html). */
-export function StorePicker({ status, brands, selectedId, onSelect, onRetry, error, firstRadioRef }) {
+/** Step 1: store tiles from backend/brands.json, built into the page (design/variant-c2.html). */
+export function StorePicker({ brands, selectedId, onSelect, error, firstRadioRef }) {
   return (
     <section className="rounded-2xl border border-line bg-white p-3 shadow-sm lg:p-4">
       <h2 id="stores-title" className="mb-2 flex items-center gap-1.5 text-sm font-bold lg:text-base">
@@ -20,37 +16,12 @@ export function StorePicker({ status, brands, selectedId, onSelect, onRetry, err
         role="radiogroup"
         aria-labelledby="stores-title"
         aria-describedby="store-error"
-        aria-busy={status === "loading" || undefined}
         data-testid="store-list"
-        data-status={status}
         className="flex flex-wrap justify-center gap-1.5"
       >
-        {status === "ready" &&
-          brands.map((s, i) => (
-            <StoreTile key={s.id} store={s} selected={s.id === selectedId} onSelect={onSelect} inputRef={i === 0 ? firstRadioRef : undefined} />
-          ))}
-        {status === "loading" &&
-          Array.from({ length: SKELETON_TILES }, (_, i) => (
-            <div key={i} className="h-[75px] basis-[calc(25%-0.29rem)] animate-pulse rounded-xl bg-lavender lg:h-[77px]" data-testid="store-skeleton" />
-          ))}
-        {status === "error" && (
-          <div className="flex w-full flex-col items-center gap-2 rounded-xl border-2 border-red/40 bg-[#FFF0F1] p-3 text-center" data-testid="stores-load-error">
-            <p className="flex items-center gap-1.5 text-sm font-bold text-coral-dark">
-              <WifiOff className="size-4 shrink-0" />
-              {COPY.errStores}
-            </p>
-            <button
-              id="stores-retry"
-              type="button"
-              onClick={onRetry}
-              data-testid="stores-retry"
-              className="flex h-11 items-center gap-1.5 rounded-xl bg-navy px-5 text-sm font-bold text-white transition hover:bg-navy-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-purple/30"
-            >
-              <RefreshCw className="size-4" />
-              {COPY.retry}
-            </button>
-          </div>
-        )}
+        {brands.map((s, i) => (
+          <StoreTile key={s.id} store={s} selected={s.id === selectedId} onSelect={onSelect} inputRef={i === 0 ? firstRadioRef : undefined} />
+        ))}
       </div>
       <FieldError id="store-error" message={error} testId="store-error" />
     </section>
